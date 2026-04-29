@@ -60,6 +60,14 @@ export class Order {
   @ApiProperty({ nullable: true })
   notes: string | null;
 
+  @Column({ type: 'date', nullable: true })
+  @ApiProperty({ example: '2026-05-10', nullable: true, description: 'Date de livraison estimée' })
+  estimatedDeliveryDate: Date | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  @ApiProperty({ nullable: true, description: 'Date effective de livraison' })
+  deliveredAt: Date | null;
+
   @CreateDateColumn()
   @ApiProperty()
   createdAt: Date;

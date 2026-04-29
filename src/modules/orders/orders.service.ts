@@ -136,6 +136,8 @@ export class OrdersService {
       total,
       shippingAddress: dto.shippingAddress ?? null,
       notes: dto.notes ?? null,
+      estimatedDeliveryDate: dto.estimatedDeliveryDate ? new Date(dto.estimatedDeliveryDate) : null,
+      deliveredAt: null,
     });
 
     const savedOrder = await this.orderRepo.save(order);

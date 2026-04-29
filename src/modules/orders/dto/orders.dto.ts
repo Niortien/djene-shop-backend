@@ -9,6 +9,7 @@ import {
   ValidateNested,
   IsObject,
   IsMobilePhone,
+  IsDateString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -56,6 +57,11 @@ export class CreateOrderDto {
   @IsString()
   @ApiPropertyOptional({ example: 'Livraison urgente svp' })
   notes?: string;
+
+  @IsOptional()
+  @IsDateString()
+  @ApiPropertyOptional({ example: '2026-05-10', description: 'Date de livraison souhaitée (YYYY-MM-DD)' })
+  estimatedDeliveryDate?: string;
 }
 
 export class AddToCartDto {

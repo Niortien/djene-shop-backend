@@ -41,7 +41,7 @@ const AppDataSource = new DataSource({
     Shipment,
   ],
   synchronize: false,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: true } : false,
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
