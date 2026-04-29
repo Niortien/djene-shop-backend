@@ -1,28 +1,46 @@
-# ─── Build stage ──────────────────────────────────────────────────────────────
-FROM node:20-alpine AS builder
+# syntax = docker/dockerfile:1
 
-RUN npm install -g pnpm
+# Adjust NODE_VERSION as desired
+ARG NODE_VERSION=22.21.1
+FROM node:${NODE_VERSION}-slim AS base
 
+LABEL fly_launch_runtime="NestJS"
+
+# NestJS app lives here
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# Set production environment
+ENV NODE_ENV="production"
 
+# Install pnpm
+ARG PNPM_VERSION=latest
+RUN npm install -g pnpm@$PNPM_VERSION
+
+
+# Throw-away build stage to reduce size of final image
+FROM base AS build
+
+# Install packages needed to build node modules
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y build-essential node-gyp pkg-config python-is-python3
+
+# Install node modules
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --prod=false
+
+# Copy application code
 COPY . .
-RUN pnpm build
 
-# ─── Production stage ─────────────────────────────────────────────────────────
-FROM node:20-alpine AS runner
+# Build application
+RUN pnpm run build
 
-RUN npm install -g pnpm
 
-WORKDIR /app
+# Final stage for app image
+FROM base
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --prod
+# Copy built application
+COPY --from=build /app /app
 
-COPY --from=builder /app/dist ./dist
-
+# Start the server by default, this can be overwritten at runtime
 EXPOSE 3000
-
-CMD ["node", "dist/main"]
+CMD [ "pnpm", "run", "start" ]
