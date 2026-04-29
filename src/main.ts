@@ -45,8 +45,7 @@ async function bootstrap() {
   app.useGlobalFilters(new AllExceptionsFilter());
 
   // ─── Swagger Documentation ────────────────────────────────────────────────────
-  if (configService.get<string>('NODE_ENV') !== 'production') {
-    const swaggerConfig = new DocumentBuilder()
+  const swaggerConfig = new DocumentBuilder()
       .setTitle('Djenebou Shop API')
       .setDescription('API REST complète pour la boutique streetwear Djenebou Shop')
       .setVersion('1.0')
@@ -67,7 +66,6 @@ async function bootstrap() {
     SwaggerModule.setup('api/docs', app, document, {
       swaggerOptions: { persistAuthorization: true },
     });
-  }
 
   const port = configService.get<number>('PORT') ?? 3000;
   await app.listen(port);
